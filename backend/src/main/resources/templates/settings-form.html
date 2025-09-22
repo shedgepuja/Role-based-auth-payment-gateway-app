@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isEdit} ? 'Edit Setting - Payment Gateway' : 'Create Setting - Payment Gateway'">Create Setting - Payment Gateway</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100">
+    <div class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center">
+                        <h1 class="text-2xl font-bold text-gray-900" th:text="${isEdit} ? 'Edit Setting' : 'Create Setting'">Create Setting</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <a href="/admin/settings" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg flex items-center">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            Back to Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Flash Messages -->
+            <div th:if="${success}" class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
+                <i class="fas fa-check-circle mr-2"></i>
+                <span th:text="${success}"></span>
+            </div>
+            
+            <div th:if="${error}" class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+                <i class="fas fa-exclamation-circle mr-2"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <!-- Settings Form -->
+            <div class="bg-white shadow-sm rounded-lg overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-200">
+                    <h2 class="text-lg font-medium text-gray-900" th:text="${isEdit} ? 'Edit Setting Details' : 'Setting Details'">Setting Details</h2>
+                    <p class="text-sm text-gray-500">Configure the setting parameters below</p>
+                </div>
+                
+                <form th:action="@{/admin/settings/save}" th:object="${setting}" method="post" class="p-6 space-y-6">
+                    <!-- Hidden ID field for edit mode -->
+                    <input th:if="${isEdit}" type="hidden" th:field="*{id}" name="id">
+                    
+                    <!-- Setting Key -->
+                    <div>
+                        <label for="key" class="block text-sm font-medium text-gray-700 mb-2">
+                            Setting Key <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" 
+                               id="key" 
+                               th:field="*{key}"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="e.g., app_name, support_email"
+                               required>
+                        <p class="mt-1 text-sm text-gray-500">Unique identifier for this setting (lowercase, underscores allowed)</p>
+                        <div th:if="${#fields.hasErrors('key')}" class="mt-1 text-sm text-red-600">
+                            <span th:errors="*{key}"></span>
+                        </div>
+                    </div>
+
+                    <!-- Setting Value -->
+                    <div>
+                        <label for="value" class="block text-sm font-medium text-gray-700 mb-2">
+                            Setting Value <span class="text-red-500">*</span>
+                        </label>
+                        <textarea id="value" 
+                                  th:field="*{value}"
+                                  rows="3"
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                  placeholder="Enter the setting value"
+                                  required></textarea>
+                        <p class="mt-1 text-sm text-gray-500">The actual value for this setting</p>
+                        <div th:if="${#fields.hasErrors('value')}" class="mt-1 text-sm text-red-600">
+                            <span th:errors="*{value}"></span>
+                        </div>
+                    </div>
+
+                    <!-- Category -->
+                    <div>
+                        <label for="category" class="block text-sm font-medium text-gray-700 mb-2">
+                            Category <span class="text-red-500">*</span>
+                        </label>
+                        <select id="category" 
+                                th:field="*{category}"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                required>
+                            <option value="">Select a category</option>
+                            <option th:each="cat : ${categories}" 
+                                    th:value="${cat}" 
+                                    th:text="${cat.displayName}">
+                            </option>
+                        </select>
+                        <p class="mt-1 text-sm text-gray-500">Choose the appropriate category for this setting</p>
+                        <div th:if="${#fields.hasErrors('category')}" class="mt-1 text-sm text-red-600">
+                            <span th:errors="*{category}"></span>
+                        </div>
+                    </div>
+
+                    <!-- Category Descriptions -->
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="text-sm font-medium text-gray-900 mb-2">Category Descriptions:</h4>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li><strong>General:</strong> Basic application settings like app name, description</li>
+                            <li><strong>Security:</strong> Security-related settings like password policies, session timeouts</li>
+                            <li><strong>Payment:</strong> Payment gateway configurations and settings</li>
+                            <li><strong>Notification:</strong> Email, SMS, and other notification settings</li>
+                        </ul>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200">
+                        <a href="/admin/settings" 
+                           class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                            Cancel
+                        </a>
+                        <button type="submit" 
+                                class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+                            <i class="fas fa-save mr-2"></i>
+                            <span th:text="${isEdit} ? 'Update Setting' : 'Create Setting'">Create Setting</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Common Settings Examples -->
+            <div class="mt-8 bg-white shadow-sm rounded-lg p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Common Settings Examples</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <h4 class="font-medium text-gray-900">General Settings:</h4>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• <code>app_name</code> - Application name</li>
+                            <li>• <code>app_description</code> - Application description</li>
+                            <li>• <code>support_email</code> - Support contact email</li>
+                            <li>• <code>company_name</code> - Company name</li>
+                        </ul>
+                    </div>
+                    <div class="space-y-2">
+                        <h4 class="font-medium text-gray-900">Security Settings:</h4>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• <code>session_timeout</code> - Session timeout in minutes</li>
+                            <li>• <code>max_login_attempts</code> - Maximum login attempts</li>
+                            <li>• <code>password_min_length</code> - Minimum password length</li>
+                            <li>• <code>enable_2fa</code> - Enable two-factor authentication</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Auto-format key input
+        document.getElementById('key').addEventListener('input', function(e) {
+            e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+        });
+
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const key = document.getElementById('key').value;
+            const value = document.getElementById('value').value;
+            const category = document.getElementById('category').value;
+
+            if (!key || !value || !category) {
+                e.preventDefault();
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            // Validate key format
+            if (!/^[a-z][a-z0-9_]*$/.test(key)) {
+                e.preventDefault();
+                alert('Key must start with a letter and contain only lowercase letters, numbers, and underscores.');
+                return;
+            }
+        });
+    </script>
+</body>
+</html>

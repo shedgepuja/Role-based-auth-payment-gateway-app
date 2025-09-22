@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Payment Gateway</title>
+    
+    <!-- Bootstrap CSS (optional) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Custom Role-based Sidebar CSS -->
+    <link th:href="@{/css/role-based-sidebar.css}" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .dashboard-header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .welcome-message {
+            color: #333;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-left: 10px;
+        }
+        
+        .role-super-admin {
+            background: #ffd700;
+            color: #333;
+        }
+        
+        .role-admin {
+            background: #87ceeb;
+            color: #333;
+        }
+        
+        .role-user {
+            background: #98fb98;
+            color: #333;
+        }
+        
+        .content-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include the role-based sidebar -->
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+    
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <!-- Include user info -->
+            <div th:replace="fragments/sidebar :: user-info"></div>
+            
+            <div class="welcome-message">
+                Welcome back, <span th:text="${#authentication.name}">User</span>!
+                <span sec:authorize="hasRole('SUPER_ADMIN')" class="role-badge role-super-admin">Super Admin</span>
+                <span sec:authorize="hasRole('ADMIN')" class="role-badge role-admin">Administrator</span>
+                <span sec:authorize="hasRole('USER')" class="role-badge role-user">User</span>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div th:replace="fragments/sidebar :: quick-actions"></div>
+        
+        <!-- Role-specific Content -->
+        
+        <!-- SUPER_ADMIN Content -->
+        <div sec:authorize="hasRole('SUPER_ADMIN')" class="content-section">
+            <h2>Super Administrator Dashboard</h2>
+            <p>You have full system access. Manage users, admins, and oversee all operations.</p>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Users</h5>
+                            <h3 class="text-primary">1,234</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Admins</h5>
+                            <h3 class="text-success">56</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">System Health</h5>
+                            <h3 class="text-info">100%</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ADMIN Content -->
+        <div sec:authorize="hasRole('ADMIN')" class="content-section">
+            <h2>Administrator Dashboard</h2>
+            <p>Manage content, services, and payments. Create and moderate platform content.</p>
+            
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Categories</h5>
+                            <h3 class="text-primary">45</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Blogs</h5>
+                            <h3 class="text-success">123</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Services</h5>
+                            <h3 class="text-info">78</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Payments</h5>
+                            <h3 class="text-warning">$12,345</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- USER Content -->
+        <div sec:authorize="hasRole('USER')" class="content-section">
+            <h2>User Dashboard</h2>
+            <p>Welcome to your personal dashboard. Manage your profile and view your activities.</p>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">My Profile</h5>
+                            <p class="card-text">View and update your personal information.</p>
+                            <a href="/profile/view" class="btn btn-primary">View Profile</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">My Activity</h5>
+                            <p class="card-text">Track your recent activities and interactions.</p>
+                            <a href="/profile/activity" class="btn btn-info">View Activity</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Common Content for All Users -->
+        <div class="content-section">
+            <h2>Recent Activity</h2>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Action</th>
+                            <th>Details</th>
+                            <th sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">User</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2024-01-15</td>
+                            <td>Login</td>
+                            <td>Successful login</td>
+                            <td sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')" th:text="${#authentication.name}">Current User</td>
+                        </tr>
+                        <tr sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
+                            <td>2024-01-15</td>
+                            <td>Category Created</td>
+                            <td>New category: "Technology"</td>
+                            <td>admin@example.com</td>
+                        </tr>
+                        <tr sec:authorize="hasRole('SUPER_ADMIN')">
+                            <td>2024-01-14</td>
+                            <td>User Created</td>
+                            <td>New user: "john.doe@example.com"</td>
+                            <td>superadmin@example.com</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Quick action functions
+        function createUser() {
+            window.location.href = '/users/create';
+        }
+        
+        function createAdmin() {
+            window.location.href = '/admins/create';
+        }
+        
+        function viewSystemStats() {
+            window.location.href = '/admin/stats';
+        }
+        
+        function createCategory() {
+            window.location.href = '/categories/create';
+        }
+        
+        function createBlog() {
+            window.location.href = '/blogs/create';
+        }
+        
+        function createService() {
+            window.location.href = '/services/create';
+        }
+        
+        function editProfile() {
+            window.location.href = '/profile/edit';
+        }
+        
+        function viewMyPayments() {
+            window.location.href = '/payments/my';
+        }
+        
+        function browseServices() {
+            window.location.href = '/services/browse';
+        }
+        
+        // Mobile sidebar toggle (if needed)
+        function toggleSidebar() {
+            document.querySelector('.sidebar').classList.toggle('open');
+        }
+    </script>
+</body>
+</html>

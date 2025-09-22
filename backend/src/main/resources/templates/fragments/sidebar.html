@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- Role-based Sidebar Fragment -->
+<div th:fragment="sidebar" class="sidebar">
+    <nav class="sidebar-nav">
+        
+        <!-- Dashboard - All authenticated users -->
+        <div class="nav-section">
+            <h3 class="nav-title">Dashboard</h3>
+            <ul class="nav-list">
+                <!-- SUPER_ADMIN Dashboard -->
+                <li sec:authorize="hasRole('SUPER_ADMIN')">
+                    <a href="/super-admin-dashboard.html" class="nav-link">
+                        <i class="icon-dashboard"></i>
+                        <span>Super Admin Dashboard</span>
+                    </a>
+                </li>
+                
+                <!-- ADMIN Dashboard -->
+                <li sec:authorize="hasRole('ADMIN')">
+                    <a href="/admin-dashboard.html" class="nav-link">
+                        <i class="icon-dashboard"></i>
+                        <span>Admin Dashboard</span>
+                    </a>
+                </li>
+                
+                <!-- USER Dashboard -->
+                <li sec:authorize="hasRole('USER')">
+                    <a href="/user-dashboard.html" class="nav-link">
+                        <i class="icon-dashboard"></i>
+                        <span>My Dashboard</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- SUPER_ADMIN Only - User & Admin Management -->
+        <div class="nav-section" sec:authorize="hasRole('SUPER_ADMIN')">
+            <h3 class="nav-title">System Management</h3>
+            <ul class="nav-list">
+                <li>
+                    <a href="/super-admin/users" class="nav-link">
+                        <i class="icon-users"></i>
+                        <span>Manage Users</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/super-admin/admins" class="nav-link">
+                        <i class="icon-admin"></i>
+                        <span>Manage Admins</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- ADMIN & SUPER_ADMIN - Content Management -->
+        <div class="nav-section" sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
+            <h3 class="nav-title">Content Management</h3>
+            <ul class="nav-list">
+                <li>
+                    <a href="/categories/list" class="nav-link">
+                        <i class="icon-category"></i>
+                        <span>Categories</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/blogs/list" class="nav-link">
+                        <i class="icon-blog"></i>
+                        <span>Blogs</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/posts/list" class="nav-link">
+                        <i class="icon-post"></i>
+                        <span>Posts</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/services/list" class="nav-link">
+                        <i class="icon-service"></i>
+                        <span>Services</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- ADMIN & SUPER_ADMIN - Payment Management -->
+        <div class="nav-section" sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN')">
+            <h3 class="nav-title">Financial Management</h3>
+            <ul class="nav-list">
+                <li>
+                    <a href="/payments/list" class="nav-link">
+                        <i class="icon-payment"></i>
+                        <span>Payments</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/payments/analytics" class="nav-link">
+                        <i class="icon-analytics"></i>
+                        <span>Payment Analytics</span>
+                    </a>
+                </li>
+                <li sec:authorize="hasRole('SUPER_ADMIN')">
+                    <a href="/payments/revenue" class="nav-link">
+                        <i class="icon-revenue"></i>
+                        <span>Revenue Reports</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- USER Only - Personal Features -->
+        <div class="nav-section" sec:authorize="hasRole('USER')">
+            <h3 class="nav-title">My Account</h3>
+            <ul class="nav-list">
+                <li>
+                    <a href="/profile/view" class="nav-link">
+                        <i class="icon-profile"></i>
+                        <span>My Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/profile/edit" class="nav-link">
+                        <i class="icon-edit"></i>
+                        <span>Edit Profile</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/profile/settings" class="nav-link">
+                        <i class="icon-settings"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- All Users - Common Features -->
+        <div class="nav-section">
+            <h3 class="nav-title">General</h3>
+            <ul class="nav-list">
+                <!-- View-only access for content -->
+                <li sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN', 'USER')">
+                    <a href="/categories/view" class="nav-link">
+                        <i class="icon-view"></i>
+                        <span>Browse Categories</span>
+                    </a>
+                </li>
+                <li sec:authorize="hasAnyRole('SUPER_ADMIN', 'ADMIN', 'USER')">
+                    <a href="/services/browse" class="nav-link">
+                        <i class="icon-browse"></i>
+                        <span>Browse Services</span>
+                    </a>
+                </li>
+                
+                <!-- Logout -->
+                <li>
+                    <a href="/logout" class="nav-link logout-link">
+                        <i class="icon-logout"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+    </nav>
+</div>
+
+<!-- Role-based Quick Actions Fragment -->
+<div th:fragment="quick-actions" class="quick-actions">
+    <!-- SUPER_ADMIN Quick Actions -->
+    <div sec:authorize="hasRole('SUPER_ADMIN')" class="quick-action-group">
+        <h4>Quick Actions</h4>
+        <button onclick="createUser()" class="btn btn-primary">Add User</button>
+        <button onclick="createAdmin()" class="btn btn-secondary">Add Admin</button>
+        <button onclick="viewSystemStats()" class="btn btn-info">System Stats</button>
+    </div>
+    
+    <!-- ADMIN Quick Actions -->
+    <div sec:authorize="hasRole('ADMIN')" class="quick-action-group">
+        <h4>Quick Actions</h4>
+        <button onclick="createCategory()" class="btn btn-primary">Add Category</button>
+        <button onclick="createBlog()" class="btn btn-secondary">Add Blog</button>
+        <button onclick="createService()" class="btn btn-info">Add Service</button>
+    </div>
+    
+    <!-- USER Quick Actions -->
+    <div sec:authorize="hasRole('USER')" class="quick-action-group">
+        <h4>My Actions</h4>
+        <button onclick="editProfile()" class="btn btn-primary">Edit Profile</button>
+        <button onclick="viewMyPayments()" class="btn btn-secondary">My Payments</button>
+        <button onclick="browseServices()" class="btn btn-info">Browse Services</button>
+    </div>
+</div>
+
+<!-- User Info Fragment -->
+<div th:fragment="user-info" class="user-info">
+    <div class="user-details">
+        <div class="user-avatar">
+            <i class="icon-user-circle"></i>
+        </div>
+        <div class="user-text">
+            <span class="username" th:text="${#authentication.name}">Username</span>
+            <span class="user-role" sec:authorize="hasRole('SUPER_ADMIN')">Super Administrator</span>
+            <span class="user-role" sec:authorize="hasRole('ADMIN')">Administrator</span>
+            <span class="user-role" sec:authorize="hasRole('USER')">User</span>
+        </div>
+    </div>
+</div>
+
+</html>

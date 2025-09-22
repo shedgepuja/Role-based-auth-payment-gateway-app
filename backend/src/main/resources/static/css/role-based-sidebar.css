@@ -1,0 +1,262 @@
+/* Role-Based Sidebar Styles */
+
+.sidebar {
+    width: 280px;
+    height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    position: fixed;
+    left: 0;
+    top: 0;
+    overflow-y: auto;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+}
+
+.sidebar-nav {
+    padding: 20px 0;
+}
+
+.nav-section {
+    margin-bottom: 30px;
+    padding: 0 20px;
+}
+
+.nav-title {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.nav-list li {
+    margin-bottom: 5px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.nav-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    transform: translateX(5px);
+}
+
+.nav-link.active {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.nav-link i {
+    margin-right: 12px;
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+}
+
+.logout-link {
+    color: #ff6b6b !important;
+}
+
+.logout-link:hover {
+    background: rgba(255, 107, 107, 0.1) !important;
+}
+
+/* Quick Actions Styles */
+.quick-actions {
+    background: #f8f9fa;
+    padding: 20px;
+    margin: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.quick-action-group h4 {
+    color: #333;
+    margin-bottom: 15px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.quick-action-group .btn {
+    display: block;
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: #667eea;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #5a6fd8;
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+}
+
+.btn-info {
+    background: #17a2b8;
+    color: white;
+}
+
+.btn-info:hover {
+    background: #138496;
+    transform: translateY(-2px);
+}
+
+/* User Info Styles */
+.user-info {
+    background: rgba(255, 255, 255, 0.1);
+    margin: 20px;
+    padding: 20px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+}
+
+.user-details {
+    display: flex;
+    align-items: center;
+}
+
+.user-avatar {
+    margin-right: 15px;
+}
+
+.user-avatar i {
+    font-size: 40px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.user-text {
+    flex: 1;
+}
+
+.username {
+    display: block;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.user-role {
+    display: block;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Role-specific styling */
+.nav-section[sec\:authorize*="SUPER_ADMIN"] .nav-title {
+    color: #ffd700;
+}
+
+.nav-section[sec\:authorize*="ADMIN"] .nav-title {
+    color: #87ceeb;
+}
+
+.nav-section[sec\:authorize*="USER"] .nav-title {
+    color: #98fb98;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+    
+    .sidebar.open {
+        transform: translateX(0);
+    }
+    
+    .quick-actions {
+        margin: 10px;
+        padding: 15px;
+    }
+    
+    .user-info {
+        margin: 10px;
+        padding: 15px;
+    }
+}
+
+/* Icon mappings (you can replace with your preferred icon font) */
+.icon-dashboard::before { content: "🏠"; }
+.icon-users::before { content: "👥"; }
+.icon-admin::before { content: "👑"; }
+.icon-user-plus::before { content: "➕"; }
+.icon-admin-plus::before { content: "👑➕"; }
+.icon-category::before { content: "📁"; }
+.icon-blog::before { content: "📝"; }
+.icon-post::before { content: "📄"; }
+.icon-service::before { content: "⚙️"; }
+.icon-payment::before { content: "💳"; }
+.icon-revenue::before { content: "💰"; }
+.icon-profile::before { content: "👤"; }
+.icon-edit::before { content: "✏️"; }
+.icon-settings::before { content: "⚙️"; }
+.icon-view::before { content: "👁️"; }
+.icon-browse::before { content: "🔍"; }
+.icon-logout::before { content: "🚪"; }
+.icon-user-circle::before { content: "👤"; }
+
+/* Alternative Font Awesome icons (if you're using Font Awesome) */
+/*
+.icon-dashboard { font-family: 'Font Awesome 5 Free'; font-weight: 900; }
+.icon-dashboard::before { content: '\f3fd'; }
+.icon-users::before { content: '\f0c0'; }
+.icon-admin::before { content: '\f0e3'; }
+.icon-user-plus::before { content: '\f234'; }
+.icon-category::before { content: '\f07b'; }
+.icon-blog::before { content: '\f781'; }
+.icon-post::before { content: '\f15c'; }
+.icon-service::before { content: '\f013'; }
+.icon-payment::before { content: '\f09d'; }
+.icon-revenue::before { content: '\f155'; }
+.icon-profile::before { content: '\f007'; }
+.icon-edit::before { content: '\f044'; }
+.icon-settings::before { content: '\f013'; }
+.icon-view::before { content: '\f06e'; }
+.icon-browse::before { content: '\f002'; }
+.icon-logout::before { content: '\f2f5'; }
+.icon-user-circle::before { content: '\f2bd'; }
+*/

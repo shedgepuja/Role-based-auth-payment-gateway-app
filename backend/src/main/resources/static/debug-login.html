@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            background-color: #f9f9f9;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Debug Login</h1>
+    <div class="form-group">
+        <label for="identifier">Username or Email:</label>
+        <input type="text" id="identifier" value="user">
+    </div>
+    <div class="form-group">
+        <label for="password">Password:</label>
+        <input type="password" id="password" value="password">
+    </div>
+    <div class="form-group">
+        <label for="endpoint">Endpoint:</label>
+        <input type="text" id="endpoint" value="/api/auth/debug-login">
+    </div>
+    <button onclick="testLogin()">Test Login</button>
+    <button onclick="testFormLogin()">Test Form Login</button>
+    <div id="result">Results will appear here...</div>
+
+    <script>
+        async function testLogin() {
+            const identifier = document.getElementById('identifier').value;
+            const password = document.getElementById('password').value;
+            const endpoint = document.getElementById('endpoint').value;
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.textContent = 'Sending request...';
+            
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ identifier, password }),
+                    credentials: 'same-origin'
+                });
+                
+                const contentType = response.headers.get('content-type');
+                let data;
+                
+                if (contentType && contentType.includes('application/json')) {
+                    data = await response.json();
+                } else {
+                    data = await response.text();
+                }
+                
+                resultDiv.textContent = 'Status: ' + response.status + '\n' + 
+                                       'Status Text: ' + response.statusText + '\n' + 
+                                       'Headers: ' + JSON.stringify(Object.fromEntries(response.headers.entries()), null, 2) + '\n\n' + 
+                                       'Response: ' + JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.textContent = 'Error: ' + error.message;
+                console.error('Error:', error);
+            }
+        }
+        
+        async function testFormLogin() {
+            const identifier = document.getElementById('identifier').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.textContent = 'Sending form login request...';
+            
+            try {
+                const response = await fetch('/api/auth/form-login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ identifier, password }),
+                    credentials: 'same-origin'
+                });
+                
+                const contentType = response.headers.get('content-type');
+                let data;
+                
+                if (contentType && contentType.includes('application/json')) {
+                    data = await response.json();
+                } else {
+                    data = await response.text();
+                }
+                
+                resultDiv.textContent = 'Status: ' + response.status + '\n' + 
+                                       'Status Text: ' + response.statusText + '\n' + 
+                                       'Headers: ' + JSON.stringify(Object.fromEntries(response.headers.entries()), null, 2) + '\n\n' + 
+                                       'Response: ' + JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.textContent = 'Error: ' + error.message;
+                console.error('Error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

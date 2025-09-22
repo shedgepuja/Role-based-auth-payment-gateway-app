@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>Super Admin Authentication Test</h1>
+    
+    <div id="status">Not logged in</div>
+    
+    <button onclick="login()">Login as Super Admin</button>
+    <button onclick="testDashboard()">Test Dashboard Access</button>
+    <button onclick="testAuthEndpoint()">Test Auth Endpoint</button>
+    <button onclick="logout()">Logout</button>
+    
+    <h3>Results:</h3>
+    <div id="results"></div>
+    
+    <script>
+        async function login() {
+            try {
+                const response = await fetch('/api/auth/form-login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        identifier: 'superadmin@example.com',
+                        password: 'superadmin123'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('status').innerHTML = 
+                        `<span class="success">Logged in as ${result.username} (${result.role})</span>`;
+                    addResult('Login successful!', 'success');
+                    addResult(`Role: ${result.role}`, 'info');
+                    addResult(`Redirect URL: ${result.redirectUrl}`, 'info');
+                } else {
+                    addResult('Login failed: ' + result.message, 'error');
+                }
+            } catch (error) {
+                addResult('Login error: ' + error.message, 'error');
+            }
+        }
+        
+        async function testDashboard() {
+            try {
+                const response = await fetch('/super-admin-dashboard.html');
+                if (response.ok) {
+                    addResult('✅ Dashboard access successful!', 'success');
+                    addResult('You can now access the super admin dashboard', 'info');
+                } else {
+                    addResult(`❌ Dashboard access failed: ${response.status} ${response.statusText}`, 'error');
+                }
+            } catch (error) {
+                addResult('Dashboard test error: ' + error.message, 'error');
+            }
+        }
+        
+        async function testAuthEndpoint() {
+            try {
+                const response = await fetch('/api/auth-test/dashboard-access-test');
+                const result = await response.json();
+                
+                if (response.ok) {
+                    addResult('✅ Auth test successful!', 'success');
+                    addResult('Auth details:', 'info');
+                    addResult(JSON.stringify(result, null, 2), 'info');
+                } else {
+                    addResult(`❌ Auth test failed: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addResult('Auth test error: ' + error.message, 'error');
+            }
+        }
+        
+        function logout() {
+            // Clear any stored tokens and refresh
+            document.cookie = 'AUTH_TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+            document.getElementById('status').innerHTML = 'Not logged in';
+            document.getElementById('results').innerHTML = '';
+        }
+        
+        function addResult(message, type) {
+            const div = document.createElement('div');
+            div.className = type;
+            if (message.includes('{')) {
+                div.innerHTML = `<pre>${message}</pre>`;
+            } else {
+                div.textContent = message;
+            }
+            document.getElementById('results').appendChild(div);
+        }
+    </script>
+</body>
+</html>

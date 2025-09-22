@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - Payment Gateway</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/assets/css/main.css" />
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+    <div id="app" hidden>
+        <div class="min-h-screen flex items-center justify-center bg-gray-50">
+            <div class="text-center">
+                <div class="animate-spin rounded-full h-32 w-32 border-b-2 border-green-600 mx-auto"></div>
+                <p class="mt-4 text-gray-600">Loading application...</p>
+                <p class="mt-2 text-sm text-gray-500">If this takes too long, check the console for errors</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Dashboard Layout -->
+    <div id="dashboardLayout" class="flex h-screen" style="display: none;">
+        <!-- Sidebar Component -->
+        <div id="sidebarContainer"></div>
+
+        <!-- Main Content -->
+        <div class="main-content flex-1 flex flex-col">
+            <!-- Header Component -->
+            <div id="headerContainer"></div>
+
+            <!-- Page Content -->
+            <main class="flex-1 p-6 overflow-auto">
+                <!-- Dashboard Component -->
+                <div id="dashboardContainer"></div>
+
+                <!-- Users Component -->
+                <div id="usersContainer"></div>
+
+                <!-- Admins Component -->
+                <div id="adminsContainer"></div>
+
+
+                <!-- Categories Component -->
+                <div id="categoriesContainer"></div>
+
+                <!-- Blogs Component -->
+                <div id="blogsContainer"></div>
+
+                <!-- Posts Component -->
+                <div id="postsContainer"></div>
+
+                <!-- Services Component -->
+                <div id="servicesContainer"></div>
+
+                <!-- Settings Component -->
+                <div id="settingsContainer"></div>
+            </main>
+
+            <!-- Footer Component -->
+            <div id="footerContainer"></div>
+        </div>
+
+        <!-- Right Sidebar Component -->
+        <div id="rightSidebarContainer"></div>
+    </div>
+
+    <!-- Landing Page for Unauthenticated Users -->
+    <div id="landingPage" class="min-h-screen bg-gradient-to-br from-blue-50 to-green-50" style="display: none;">
+        <div class="container mx-auto px-4 py-16">
+            <!-- Header -->
+            <div class="text-center mb-16">
+                <div class="flex justify-center items-center mb-6">
+                    <div class="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                    </div>
+                    <h1 class="ml-4 text-4xl font-bold text-gray-900">Payment Gateway</h1>
+                </div>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    Secure, reliable, and easy-to-use payment processing solution for your business needs.
+                </p>
+            </div>
+
+            <!-- Features -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Secure Transactions</h3>
+                    <p class="text-gray-600">Bank-level security with end-to-end encryption for all transactions.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Fast Processing</h3>
+                    <p class="text-gray-600">Lightning-fast payment processing with real-time transaction updates.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-lg text-center">
+                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Call to Action -->
+            <div class="text-center">
+                <div class="bg-white p-8 rounded-lg shadow-lg inline-block">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-4">Ready to get started?</h2>
+                    <p class="text-gray-600 mb-6">Access your dashboard to manage users, categories, blogs, posts, and services.</p>
+                    <a href="/login.html" class="bg-green-600 hover:bg-green-700 text-white font-medium py-3 px-8 rounded-lg transition-colors inline-block">
+                        Login to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Component Loader Script -->
+    <script>
+        // Enhanced debugging for component loading
+        console.log('=== COMPONENT LOADER DEBUG ===');
+        console.log('Current URL:', window.location.href);
+        console.log('Current pathname:', window.location.pathname);
+        console.log('Document readyState:', document.readyState);
+
+        // Component loading system
+        class ComponentLoader {
+            constructor() {
+                this.components = {};
+                this.loadedComponents = new Set();
+                console.log('ComponentLoader initialized');
+            }
+
+            async loadComponent(name, containerId) {
+                console.log(`Attempting to load component: ${name} into container: ${containerId}`);
+                
+                if (this.loadedComponents.has(name)) {
+                    console.log(`Component ${name} already loaded, skipping`);
+                    return;
+                }
+
+                try {
+                    const url = `/components/${name}.html`;
+                    console.log(`Fetching component from: ${url}`);
+                    
+                    const response = await fetch(url);
+                    console.log(`Response for ${name}:`, response.status, response.statusText);
+                    
+                    if (response.ok) {
+                        const html = await response.text();
+                        console.log(`HTML length for ${name}:`, html.length);
+                        
+                        const container = document.getElementById(containerId);
+                        console.log(`Container ${containerId} found:`, !!container);
+                        
+                        if (container) {
+                            container.innerHTML = html;
+                            this.loadedComponents.add(name);
+                            console.log(`✓ Component ${name} loaded successfully`);
+                        } else {
+                            console.error(`✗ Container ${containerId} not found for component ${name}`);
+                        }
+                    } else {
+                        console.error(`✗ Failed to load component ${name}: ${response.status} ${response.statusText}`);
+                    }
+                } catch (error) {
+                    console.error(`✗ Error loading component ${name}:`, error);
+                }
+            }
+
+            async loadAllComponents() {
+                console.log('Loading all components...');
+                
+                const componentMap = {
+                    'sidebar': 'sidebarContainer',
+                    'header': 'headerContainer',
+                    'dashboard': 'dashboardContainer',
+                    'users': 'usersContainer',
+                    'admins': 'adminsContainer',
+                    'categories': 'categoriesContainer',
+                    'blogs': 'blogsContainer',
+                    'posts': 'postsContainer',
+                    'services': 'servicesContainer',
+                    'settings': 'settingsContainer',
+                    'footer': 'footerContainer',
+                    'right-sidebar': 'rightSidebarContainer'
+                };
+
+                console.log('Component map:', componentMap);
+
+                // Load sidebar and header first
+                console.log('Loading critical components (sidebar, header, dashboard)...');
+                await this.loadComponent('sidebar', 'sidebarContainer');
+                await this.loadComponent('header', 'headerContainer');
+                
+                // Load dashboard by default
+                await this.loadComponent('dashboard', 'dashboardContainer');
+                
+                console.log('Loading other components asynchronously...');
+                // Load other components asynchronously
+                const otherComponents = Object.entries(componentMap).filter(([name]) => 
+                    name !== 'sidebar' && name !== 'header' && name !== 'dashboard'
+                );
+                
+                otherComponents.forEach(([name, containerId]) => {
+                    this.loadComponent(name, containerId);
+                });
+                
+                console.log('All component loading initiated');
+            }
+        }
+
+        // Initialize component loader
+        let componentLoader;
+        
+        console.log('Setting up DOMContentLoaded listener...');
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM Content Loaded - initializing component loader');
+            componentLoader = new ComponentLoader();
+        });
+        
+        // Listen for authentication events to load components
+        document.addEventListener('authGuardReady', function(event) {
+            console.log('AuthGuard ready - loading dashboard components');
+            if (componentLoader) {
+                componentLoader.loadAllComponents();
+            }
+        });
+        
+        // Fallback initialization
+        if (document.readyState === 'loading') {
+            console.log('Document still loading, waiting for DOMContentLoaded');
+        } else {
+            console.log('Document already loaded, initializing immediately');
+            componentLoader = new ComponentLoader();
+        }
+    </script>
+
+    <!-- Authentication Guard (must be first) -->
+    <script src="/js/authGuard.js"></script>
+    
+    <!-- Main Application Script -->
+    <script src="/assets/js/main.js"></script>
+</body>
+</html>
+
+

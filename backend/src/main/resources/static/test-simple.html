@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Test - Payment Gateway</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto p-8">
+        <h1 class="text-3xl font-bold mb-4">Simple Test Page</h1>
+        <p class="mb-4">This page should load without any authentication or complex JavaScript.</p>
+        
+        <div class="bg-white p-6 rounded-lg shadow mb-4">
+            <h2 class="text-xl font-semibold mb-2">Basic Information</h2>
+            <p><strong>URL:</strong> <span id="url"></span></p>
+            <p><strong>Port:</strong> <span id="port"></span></p>
+            <p><strong>Time:</strong> <span id="time"></span></p>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow mb-4">
+            <h2 class="text-xl font-semibold mb-2">Test Links</h2>
+            <div class="space-x-4">
+                <a href="/index.html" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">Index</a>
+                <a href="/debug-routing.html" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">Debug</a>
+                <a href="/login.html" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">Login</a>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h2 class="text-xl font-semibold mb-2">Console Output</h2>
+            <div id="console" class="bg-gray-100 p-4 rounded font-mono text-sm min-h-32">
+                Console messages will appear here...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Basic info
+        document.getElementById('url').textContent = window.location.href;
+        document.getElementById('port').textContent = window.location.port || 'default';
+        document.getElementById('time').textContent = new Date().toLocaleString();
+
+        // Console capture
+        const consoleDiv = document.getElementById('console');
+        const originalLog = console.log;
+        const originalError = console.error;
+
+        function addToConsole(type, message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'text-red-600' : 'text-blue-600';
+            consoleDiv.innerHTML += `<div class="${color}">[${timestamp}] ${type.toUpperCase()}: ${message}</div>`;
+        }
+
+        console.log = function(...args) {
+            addToConsole('log', args.join(' '));
+            originalLog.apply(console, args);
+        };
+
+        console.error = function(...args) {
+            addToConsole('error', args.join(' '));
+            originalError.apply(console, args);
+        };
+
+        console.log('Simple test page loaded successfully');
+        console.log('Current URL: ' + window.location.href);
+        console.log('This proves basic HTML/CSS/JS is working');
+    </script>
+</body>
+</html>

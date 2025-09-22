@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auth Debugger</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+        }
+        .card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .card h2 {
+            margin-top: 0;
+            color: #444;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button.secondary {
+            background-color: #2196F3;
+        }
+        button.danger {
+            background-color: #f44336;
+        }
+        pre {
+            background-color: #f8f8f8;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .result {
+            margin-top: 10px;
+            min-height: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Authentication Debugger</h1>
+        
+        <div class="card">
+            <h2>Current Authentication State</h2>
+            <button id="checkState">Check Current State</button>
+            <pre id="stateResult" class="result"></pre>
+        </div>
+
+        <div class="card">
+            <h2>Test Token Validation</h2>
+            <button id="testAuthTest">Test /api/auth-test/me</button>
+            <button id="testUsersMe" class="secondary">Test /api/users/me</button>
+            <pre id="validationResult" class="result"></pre>
+        </div>
+
+        <div class="card">
+            <h2>Clear Authentication</h2>
+            <button id="clearAuth" class="danger">Clear LocalStorage</button>
+            <div id="clearResult" class="result"></div>
+        </div>
+
+        <div class="card">
+            <h2>Navigation</h2>
+            <button id="goToLogin">Go to Login</button>
+            <button id="goToUserDashboard" class="secondary">User Dashboard</button>
+            <button id="goToAdminDashboard" class="secondary">Admin Dashboard</button>
+            <button id="goToSuperAdminDashboard" class="secondary">Super Admin Dashboard</button>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('checkState').addEventListener('click', function() {
+            const stateResult = document.getElementById('stateResult');
+            const token = localStorage.getItem('accessToken');
+            const refreshToken = localStorage.getItem('refreshToken');
+            const userRole = localStorage.getItem('userRole');
+            const username = localStorage.getItem('username');
+            
+            stateResult.textContent = JSON.stringify({
+                accessToken: token ? `${token.substring(0, 10)}...` : null,
+                refreshToken: refreshToken ? `${refreshToken.substring(0, 10)}...` : null,
+                userRole,
+                username,
+                hasToken: !!token,
+                hasRefreshToken: !!refreshToken
+            }, null, 2);
+        });
+
+        document.getElementById('testAuthTest').addEventListener('click', async function() {
+            const validationResult = document.getElementById('validationResult');
+            validationResult.textContent = 'Testing...';
+            
+            try {
+                const token = localStorage.getItem('accessToken');
+                if (!token) {
+                    validationResult.textContent = 'No token found in localStorage';
+                    return;
+                }
+                
+                const response = await fetch('/api/auth-test/me', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const status = response.status;
+                let data;
+                try {
+                    data = await response.json();
+                } catch (e) {
+                    data = 'Could not parse JSON response';
+                }
+                
+                validationResult.textContent = JSON.stringify({
+                    endpoint: '/api/auth-test/me',
+                    status,
+                    ok: response.ok,
+                    data
+                }, null, 2);
+            } catch (error) {
+                validationResult.textContent = `Error: ${error.message}`;
+            }
+        });
+
+        document.getElementById('testUsersMe').addEventListener('click', async function() {
+            const validationResult = document.getElementById('validationResult');
+            validationResult.textContent = 'Testing...';
+            
+            try {
+                const token = localStorage.getItem('accessToken');
+                if (!token) {
+                    validationResult.textContent = 'No token found in localStorage';
+                    return;
+                }
+                
+                const response = await fetch('/api/users/me', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const status = response.status;
+                let data;
+                try {
+                    data = await response.json();
+                } catch (e) {
+                    data = 'Could not parse JSON response';
+                }
+                
+                validationResult.textContent = JSON.stringify({
+                    endpoint: '/api/users/me',
+                    status,
+                    ok: response.ok,
+                    data
+                }, null, 2);
+            } catch (error) {
+                validationResult.textContent = `Error: ${error.message}`;
+            }
+        });
+
+        document.getElementById('clearAuth').addEventListener('click', function() {
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('refreshToken');
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('username');
+            
+            document.getElementById('clearResult').textContent = 'Authentication data cleared from localStorage';
+            document.getElementById('stateResult').textContent = '';
+        });
+
+        document.getElementById('goToLogin').addEventListener('click', function() {
+            window.location.href = '/login.html';
+        });
+
+        document.getElementById('goToUserDashboard').addEventListener('click', function() {
+            window.location.href = '/user-dashboard.html';
+        });
+
+        document.getElementById('goToAdminDashboard').addEventListener('click', function() {
+            window.location.href = '/admin-dashboard.html';
+        });
+
+        document.getElementById('goToSuperAdminDashboard').addEventListener('click', function() {
+            window.location.href = '/super-admin-dashboard.html';
+        });
+
+        // Auto-check state on load
+        document.getElementById('checkState').click();
+    </script>
+</body>
+</html>

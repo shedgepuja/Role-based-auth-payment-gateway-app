@@ -1,0 +1,4 @@
+/* Tailwind CSS placeholder file */
+/* This file is referenced by the import statement in index.css */
+
+/* The actual Tailwind CSS functionality is provided by the CDN in the HTML head */

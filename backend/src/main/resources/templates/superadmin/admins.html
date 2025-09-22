@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Admins - Super Admin Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link th:href="@{/css/role-based-sidebar.css}" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .page-header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #764ba2;
+        }
+        
+        .content-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .form-section {
+            border: 2px dashed #dee2e6;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .table-responsive {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-action {
+            margin: 0 2px;
+            padding: 5px 10px;
+            font-size: 0.875rem;
+        }
+        
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: #d1edff;
+            color: #0066cc;
+        }
+        
+        .status-inactive {
+            background: #ffe6e6;
+            color: #cc0000;
+        }
+        
+        .role-super-admin {
+            background: #ffd700;
+            color: #333;
+        }
+        
+        .role-admin {
+            background: #87ceeb;
+            color: #333;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                margin-left: 0;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Include the role-based sidebar -->
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+    
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-1">Manage Administrators</h1>
+                    <p class="text-muted mb-0">Create, edit, and manage admin users</p>
+                </div>
+                <div>
+                    <a href="/super-admin-dashboard.html" class="btn btn-outline-primary me-2">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                    <button onclick="logout()" class="btn btn-outline-danger">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalAdmins}">0</div>
+                <div class="text-muted">Regular Admins</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalSuperAdmins}">0</div>
+                <div class="text-muted">Super Admins</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalAdmins + totalSuperAdmins}">0</div>
+                <div class="text-muted">Total Administrators</div>
+            </div>
+        </div>
+
+        <!-- Add New Admin Forms -->
+        <div class="row">
+            <!-- Regular Admin Form -->
+            <div class="col-md-6">
+                <div class="content-card">
+                    <h5 class="mb-3">
+                        <i class="fas fa-user-shield"></i> Add New Admin
+                    </h5>
+                    
+                    <div class="form-section">
+                        <form th:action="@{/super-admin/admins/create}" method="post" th:object="${newAdmin}">
+                            <div class="mb-3">
+                                <label for="adminUsername" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="adminUsername" 
+                                       th:field="*{username}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="adminEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="adminEmail" 
+                                       th:field="*{email}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="adminPassword" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="adminPassword" 
+                                       name="password" required minlength="6">
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-plus"></i> Create Admin
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Super Admin Form -->
+            <div class="col-md-6">
+                <div class="content-card">
+                    <h5 class="mb-3">
+                        <i class="fas fa-crown"></i> Add New Super Admin
+                    </h5>
+                    
+                    <div class="form-section" style="border-color: #ffd700;">
+                        <form th:action="@{/super-admin/admins/create-super-admin}" method="post" th:object="${newAdmin}">
+                            <div class="mb-3">
+                                <label for="superAdminUsername" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="superAdminUsername" 
+                                       name="username" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="superAdminEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="superAdminEmail" 
+                                       name="email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="superAdminPassword" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="superAdminPassword" 
+                                       name="password" required minlength="6">
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100"
+                                    th:onclick="'return confirm(\'Are you sure you want to create a Super Admin? This will give full system access.\')'">
+                                <i class="fas fa-crown"></i> Create Super Admin
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admins List -->
+        <div class="content-card">
+            <h4 class="mb-3">
+                <i class="fas fa-user-shield"></i> All Administrators
+            </h4>
+            
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Regular Admins -->
+                        <tr th:each="admin : ${admins}">
+                            <td th:text="${admin.id}">1</td>
+                            <td th:text="${admin.username}">admin</td>
+                            <td th:text="${admin.email}">admin@example.com</td>
+                            <td>
+                                <span class="badge role-admin" th:text="${admin.role}">ADMIN</span>
+                            </td>
+                            <td>
+                                <span th:class="${admin.active ? 'status-badge status-active' : 'status-badge status-inactive'}"
+                                      th:text="${admin.active ? 'Active' : 'Inactive'}">Active</span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-warning btn-action" 
+                                        th:onclick="'editAdmin(' + ${admin.id} + ', \'' + ${admin.username} + '\', \'' + ${admin.email} + '\')'">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                
+                                <form th:action="@{/super-admin/admins/toggle-status/{id}(id=${admin.id})}" 
+                                      method="post" class="d-inline">
+                                    <button type="submit" 
+                                            th:class="${admin.active ? 'btn btn-sm btn-secondary btn-action' : 'btn btn-sm btn-success btn-action'}"
+                                            th:onclick="'return confirm(\'Are you sure you want to change this admin\\\'s status?\')'">
+                                        <i th:class="${admin.active ? 'fas fa-pause' : 'fas fa-play'}"></i>
+                                        <span th:text="${admin.active ? 'Deactivate' : 'Activate'}">Toggle</span>
+                                    </button>
+                                </form>
+                                
+                                <form th:action="@{/super-admin/admins/delete/{id}(id=${admin.id})}" 
+                                      method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger btn-action"
+                                            th:onclick="'return confirm(\'Are you sure you want to delete this admin? This action cannot be undone.\')'">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        
+                        <!-- Super Admins -->
+                        <tr th:each="superAdmin : ${superAdmins}">
+                            <td th:text="${superAdmin.id}">1</td>
+                            <td th:text="${superAdmin.username}">superadmin</td>
+                            <td th:text="${superAdmin.email}">superadmin@example.com</td>
+                            <td>
+                                <span class="badge role-super-admin" th:text="${superAdmin.role}">SUPER_ADMIN</span>
+                            </td>
+                            <td>
+                                <span th:class="${superAdmin.active ? 'status-badge status-active' : 'status-badge status-inactive'}"
+                                      th:text="${superAdmin.active ? 'Active' : 'Inactive'}">Active</span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-warning btn-action" 
+                                        th:onclick="'editAdmin(' + ${superAdmin.id} + ', \'' + ${superAdmin.username} + '\', \'' + ${superAdmin.email} + '\')'">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                
+                                <form th:action="@{/super-admin/admins/toggle-status/{id}(id=${superAdmin.id})}" 
+                                      method="post" class="d-inline">
+                                    <button type="submit" 
+                                            th:class="${superAdmin.active ? 'btn btn-sm btn-secondary btn-action' : 'btn btn-sm btn-success btn-action'}"
+                                            th:onclick="'return confirm(\'Are you sure you want to change this super admin\\\'s status?\')'">
+                                        <i th:class="${superAdmin.active ? 'fas fa-pause' : 'fas fa-play'}"></i>
+                                        <span th:text="${superAdmin.active ? 'Deactivate' : 'Activate'}">Toggle</span>
+                                    </button>
+                                </form>
+                                
+                                <span class="text-muted small">
+                                    <i class="fas fa-shield-alt"></i> Protected
+                                </span>
+                            </td>
+                        </tr>
+                        
+                        <tr th:if="${#lists.isEmpty(admins) and #lists.isEmpty(superAdmins)}">
+                            <td colspan="6" class="text-center text-muted">
+                                <i class="fas fa-inbox"></i> No administrators found
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Admin Modal -->
+    <div class="modal fade" id="editAdminModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Administrator</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editAdminForm" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" id="editAdminId" name="adminId">
+                        <div class="mb-3">
+                            <label for="editAdminUsername" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="editAdminUsername" name="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editAdminEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="editAdminEmail" name="email" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/logout.js"></script>
+    
+    <script>
+        // Edit admin function
+        function editAdmin(adminId, username, email) {
+            document.getElementById('editAdminId').value = adminId;
+            document.getElementById('editAdminUsername').value = username;
+            document.getElementById('editAdminEmail').value = email;
+            
+            // Update form action
+            document.getElementById('editAdminForm').action = `/super-admin/admins/update/${adminId}`;
+            
+            // Show modal
+            new bootstrap.Modal(document.getElementById('editAdminModal')).show();
+        }
+        
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                if (alert.classList.contains('show')) {
+                    bootstrap.Alert.getOrCreateInstance(alert).close();
+                }
+            });
+        }, 5000);
+        
+        // Form validation
+        document.addEventListener('DOMContentLoaded', function() {
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    const inputs = form.querySelectorAll('input[required]');
+                    let isValid = true;
+                    
+                    inputs.forEach(input => {
+                        if (!input.value.trim()) {
+                            input.classList.add('is-invalid');
+                            isValid = false;
+                        } else {
+                            input.classList.remove('is-invalid');
+                        }
+                    });
+                    
+                    if (!isValid) {
+                        e.preventDefault();
+                        alert('Please fill in all required fields.');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
